@@ -761,7 +761,7 @@ export function partidosBase(filasUnidat, filasManuales) {
 // siguen siendo 'M19'. (Igual en fuente.py.)
 const CATEGORIAS = [["Primera", /(^|[^\p{L}\p{N}])primera([^\p{L}\p{N}]|$)/iu]];
 const NO_ES_CATEGORIA = new Set(["final", "finales", "semifinal", "semifinales", "semi", "semis", "cuartos", "octavos",
-  "repechaje", "de", "oro", "csf", "trl"]);
+  "repechaje", "de", "oro", "csf", "trl", "amistoso", "amistosos", "amistosa", "amistosas"]);
 // la palabra sin los signos de puntuación de las puntas y en minúsculas: "(Oro)" -> "oro"
 const pelada = (w) => minuscula(w.replace(/^\p{P}+|\p{P}+$/gu, ""));
 // ni un signo suelto ("-") ni una letra sola (la zona: "trl b") ni la instancia o el torneo
@@ -918,13 +918,22 @@ export function temporada(partidos, anio, categoria) {
 // partidos cuya categoría de Uni-Dat tiene esa palabra ("Primera oro f4",
 // "Primera f5 oro", "PRIMERA CSF"). [id, nombre, prueba]
 // (la palabra sola: "Primera-Oro", "Primera (Oro)" sí; "Tesoro" no)
-export const TORNEOS = [["oro", "Copa de Oro", /(^|[^\p{L}\p{N}])oro([^\p{L}\p{N}]|$)/iu],
+// TRL (dic 2026): al revés, todos MENOS los de la Copa Santa Fe y los
+// amistosos ("Primera amistoso"); la Copa de Oro es parte del TRL.
+export const TORNEOS = [
+  ["trl", "TRL", /^(?![\s\S]*(?:^|[^\p{L}\p{N}])(?:csf|amistos[oa]s?)(?:[^\p{L}\p{N}]|$))/iu],
+  ["oro", "Copa de Oro", /(^|[^\p{L}\p{N}])oro([^\p{L}\p{N}]|$)/iu],
   ["csf", "Copa Santa Fe", /(^|[^\p{L}\p{N}])csf([^\p{L}\p{N}]|$)/iu]];
 
-// Los torneos con partidos en la temporada t: [[id, nombre]].
+// Los torneos con partidos en la temporada t: [[id, nombre]]. Uno que
+// tiene todos los partidos de la temporada no aparece: sería lo mismo que
+// "Toda la temporada" (pasa con el TRL si no hay CSF ni amistosos).
 export function torneosDe(t) {
   if (t.planilla) return [];
-  return TORNEOS.filter(([, , re]) => t.partidos.some((p) => re.test(str(p.categoria ?? "")))).map(([id, n]) => [id, n]);
+  return TORNEOS.filter(([, , re]) => {
+    const n = t.partidos.filter((p) => re.test(str(p.categoria ?? ""))).length;
+    return n > 0 && n < t.partidos.length;
+  }).map(([id, n]) => [id, n]);
 }
 
 // La temporada t con sólo los partidos de ese torneo.

@@ -189,10 +189,17 @@ test("torneos: Copa de Oro y Copa Santa Fe, por la palabra en la categoría de U
   for (const c of ["Primera", "Primera Orozco", "Tesoro", ""]) assert.ok(!es("oro", c), c);
   for (const c of ["PRIMERA CSF", "Primera CSF", "Primera csf f2", "Primera CSF,"]) assert.ok(es("csf", c), c);
   assert.ok(!es("csf", "Primera CSFX"));
+  // TRL: todo menos la Copa Santa Fe y los amistosos (la Copa de Oro sí)
+  for (const c of ["Primera", "PRIMERA", "Primera oro f4", "Final oro", "primera oro semifinal trl", "", "Primera CSFX", "Primera Amistosillo"]) {
+    assert.ok(es("trl", c), c);
+  }
+  for (const c of ["PRIMERA CSF", "Primera csf f2", "Primera (CSF)", "Primera amistoso", "AMISTOSO primera", "Primera-Amistosa", "Amistosos"]) {
+    assert.ok(!es("trl", c), c);
+  }
   // con la base de la referencia: 2026 Primera
   const [unidat, manuales] = filasDe(leer("base", "cuentas.json"));
   const t = temporada(partidosBase(unidat, manuales), 2026, "Primera");
-  assert.deepEqual(torneosDe(t), [["oro", "Copa de Oro"], ["csf", "Copa Santa Fe"]]);
+  assert.deepEqual(torneosDe(t), [["trl", "TRL"], ["oro", "Copa de Oro"], ["csf", "Copa Santa Fe"]]);
   for (const [id] of TORNEOS) {
     const tt = torneo(t, id), ps = t.partidos.filter((p) => es(id, p.categoria ?? ""));
     assert.ok(ps.length > 0, id);
@@ -202,5 +209,10 @@ test("torneos: Copa de Oro y Copa Santa Fe, por la palabra en la categoría de U
   }
   // en la planilla 2025, ninguno; sin partidos de un torneo, ése no aparece
   assert.deepEqual(torneosDe({ ...t, planilla: true }), []);
-  assert.deepEqual(torneosDe({ ...t, partidos: t.partidos.filter((p) => !/oro/iu.test(p.categoria ?? "")) }), [["csf", "Copa Santa Fe"]]);
+  assert.deepEqual(torneosDe({ ...t, partidos: t.partidos.filter((p) => !/oro/iu.test(p.categoria ?? "")) }), [["trl", "TRL"], ["csf", "Copa Santa Fe"]]);
+  // sin CSF ni amistosos el TRL es toda la temporada: no se repite
+  assert.deepEqual(torneosDe({ ...t, partidos: t.partidos.filter((p) => !/csf/iu.test(p.categoria ?? "")) }), [["oro", "Copa de Oro"]]);
+  // un amistoso queda afuera del TRL
+  const conAmistoso = { ...t, partidos: [...t.partidos, { ...t.partidos[0], categoria: "Primera amistoso" }] };
+  assert.equal(torneo(conAmistoso, "trl").n_partidos, torneo(t, "trl").n_partidos);
 });

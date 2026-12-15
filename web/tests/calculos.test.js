@@ -76,6 +76,9 @@ test("texto(), entero(), esVerdad() y categoriaBase() como en Python", () => {
   assert.deepEqual(["Semifinal trl b oro primera", "final PRIMERA csf", "Oro-Primera", "repechaje (primera)",
     "semifinal primeras", "M19 oro", "primera1 oro", "Intermedia oro"].map(C.categoriaBase),
   ["Primera", "Primera", "Primera", "Primera", "Primeras", "M19", "Primera1", "Intermedia"]);
+  // un amistoso es de su categoría, no una aparte (dic 2026)
+  assert.deepEqual(["Amistoso M19", "Primera amistoso", "AMISTOSA intermedia", "amistoso"].map(C.categoriaBase),
+    ["M19", "Primera", "Intermedia", "Primera"]);
 });
 
 test("aniosDisponibles() y categoriasDe() como en el Python", () => {
